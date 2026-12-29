@@ -145,6 +145,7 @@ def create_app():
     app.router.add_get('/admin/logout', proxy.handle_admin_logout)
     app.router.add_get('/api/admin/config', proxy.handle_admin_api_get)
     app.router.add_post('/api/admin/config', proxy.handle_admin_api_update)
+    app.router.add_post('/api/admin/config/reset', proxy.handle_admin_api_config_reset)
     app.router.add_get('/api/admin/config/download', proxy.handle_admin_api_download)
     app.router.add_post('/api/admin/config/upload', proxy.handle_admin_api_upload)
     app.router.add_post('/api/admin/warp/toggle', proxy.handle_admin_api_warp_toggle)
@@ -179,6 +180,9 @@ def create_app():
             asyncio.create_task(tor_proxy.keepalive_loop()),
             asyncio.create_task(cloudflared_tunnel.keepalive_loop()),
         ]
+        from services import trawl_install
+        if trawl_install.auto_install_enabled():
+            app['_startup_tasks'].append(asyncio.create_task(trawl_install.install()))
         recording_manager.start_cleanup_loop()
     app.on_startup.append(on_startup)
 
